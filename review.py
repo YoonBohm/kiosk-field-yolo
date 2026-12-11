@@ -45,10 +45,14 @@ class Review:
         self.photo = photo_image(self.key)
         self.hash = digest(PHOTOS / self.key)
         approved = record_path("approved", self.key)
+        provisional = record_path("provisional", self.key)
         proposal = record_path("drafts", self.key)
-        path = approved if approved.exists() else proposal
-        self.boxes = load_record(path, self.key)["boxes"] if path.exists() else []
-        self.state = "승인됨" if approved.exists() else ("초안" if path.exists() else "초안 없음")
+        self.boxes, self.state = [], "초안 없음"
+        for path, state in ((approved, "승인됨"), (provisional, "팀 기준 확인 대기"), (proposal, "초안")):
+            if path.exists():
+                self.boxes = load_record(path, self.key)["boxes"]
+                self.state = state
+                break
         self.dirty = False
         self.anchor = None
         self.focus = None
@@ -138,6 +142,7 @@ class Review:
         boxes = [{"cls": b["cls"], "xyxy": b["xyxy"]} for b in self.boxes]
         write_json(record_path("approved", self.key), {"image": self.key.as_posix(), "sha256": self.hash,
                                                        "reviewed": True, "boxes": boxes})
+        record_path("provisional", self.key).unlink(missing_ok=True)
         self.dirty = False
         self.state = "승인됨"
         self.draw()
