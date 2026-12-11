@@ -1,0 +1,8 @@
+btn_order
+btn_dinein
+btn_takeout
+menu_item
+btn_plus
+btn_add
+btn_pay
+btn_minus

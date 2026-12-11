@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+drafts/
+build/
+runs/
+.settings/
+*.cache

@@ -1,0 +1,29 @@
+name: Photo label proposals
+on:
+  push:
+    branches: [main]
+    paths: ['photos/**', 'baseline/**', 'field.py', 'requirements.txt', '.github/workflows/draft.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: photo-proposals-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements.txt
+      - run: python field.py draft
+      - uses: actions/upload-artifact@v4
+        with:
+          name: label-proposals
+          path: drafts/
+          if-no-files-found: error
