@@ -127,7 +127,6 @@ def approved_records():
 
 
 def train(epochs):
-    import yaml
     items = approved_records()
     counts = {split: sum(k.parts[0] == split for k, _ in items) for split in ("train", "val")}
     print("Reviewed photos:", counts, flush=True)
@@ -154,8 +153,9 @@ def train(epochs):
                 lines.append(f"{CLASSES.index(box['cls'])} {(x1+x2)/2:.8f} {(y1+y2)/2:.8f} {x2-x1:.8f} {y2-y1:.8f}")
             label.write_text("\n".join(lines), encoding="ascii")
         config = dataset / "data.yaml"
-        config.write_text(yaml.safe_dump({"path": str(dataset), "train": "images/train",
-                                          "val": "images/val", "names": CLASSES}), encoding="utf8")
+        config.write_text("path: " + json.dumps(dataset.as_posix()) +
+                          "\ntrain: images/train\nval: images/val\nnames: " +
+                          json.dumps(CLASSES) + "\n", encoding="utf8")
         detector = model()
         detector.train(data=str(config), epochs=epochs, imgsz=416, batch=4, workers=0,
                        project=str(ROOT / "runs"), name="field", pretrained=True, device="cpu",
