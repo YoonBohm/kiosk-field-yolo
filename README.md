@@ -41,11 +41,11 @@ photos/train의 학습용 사진은 approve/train의 정답 사진을 보고 학
 
 ## 3. 수동으로 검수
 
-1. GitHub Desktop에서 최신 `main`을 받습니다. [사진 초안 생성 기록](https://github.com/YoonBohm/kiosk-field-yolo/actions/workflows/draft.yml)에서 해당 사진을 올린 실행을 열고, 성공한 실행 하단 **Artifacts → label-proposals**를 내려받습니다.
-2. 저장소 폴더에 `drafts` 폴더를 만들고 ZIP **내용물**을 그 안에 풉니다. `drafts/summary.json`이 보이면 올바른 위치입니다.
-3. 저장소의 **`start-review.cmd`**를 두 번 클릭합니다. 클래스 선택 후 **드래그**하면 박스가 생기고, 박스 안을 **우클릭**하면 지워집니다. **Z**는 확대·복귀입니다.
-4. 해당 사진에서 대상 버튼을 모두 확인했으면 **승인 저장**을 누릅니다. 기준이 애매하면 **다음**으로 건너뜁니다. 대상을 모두 확인했고 버튼이 하나도 없는 사진만 빈 박스로 승인합니다.
-5. GitHub Desktop에서 생성된 `approved/` 파일을 확인하고 **Commit to main → Push origin**을 누릅니다. 기존 보류 건을 승인해 `provisional/` 파일이 삭제된 경우 그 변경도 함께 올립니다.
+1. (https://github.com/YoonBohm/kiosk-field-yolo/actions/workflows/draft.yml)에서 **Artifacts → label-proposals**를 내려받습니다.
+2. 저장소 폴더에 `drafts` 폴더를 만들고 압축을 풉니다. `drafts/summary.json`이 보이면 올바른 위치입니다.
+3. 저장소의 **`start-review.cmd`**를 실행하여 라벨링을 수동으로 검수합니다.
+4. 각 사진의 검수가 완료되면 **승인 저장**을 누릅니다. 기준이 애매하면 **다음**으로 건너뜁니다. 대상을 모두 확인했고 버튼이 하나도 없는 사진만 빈 박스로 승인합니다.
+5. GitHub Desktop에서 생성된 `approved/` 파일을 확인하고 커밋/푸쉬합니다. 그 순간부터 학습이 시작됩니다.
 
 ## 4. 학습 결과
 
