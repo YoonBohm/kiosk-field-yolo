@@ -15,9 +15,9 @@
    | 사진 용도 | 파일 위치 예시 |
    |---|---|
    | 모델에 가르칠 사진 | `photos/train/20261211-visit1/001.jpg` |
-   | 다른 방문에서 찍은 검증 사진 | `photos/val/20261212-visit2/001.jpg` |
+   | 상황별로 지정한 검증 사진 | `photos/val/20261211-visit1/20261211_152655.jpg` |
 
-   같은 방문에서 연속으로 찍은 정면·사선 사진은 한 폴더에 모읍니다. 날짜와 방문 번호는 실제 촬영에 맞춰 정합니다.
+   이번 방문은 촬영 순서상 13개 상황으로 나누어 각 상황에서 한 장을 val에 고정하고 나머지를 train에 두었습니다. 빈 장바구니와 상품을 담은 뒤의 버거 목록은 별도 상황입니다. 결제 진행 화면은 한 장뿐이어서 검증에만 씁니다. 같은 기기·방문의 다른 사진끼리 비교하는 시험이며, 다른 방문에서의 성능은 별도 확인이 필요합니다.
 3. GitHub Desktop에서 추가한 사진을 확인하고 변경 요약을 입력한 뒤 **Commit to main → Push origin**을 누릅니다. 여기까지 하면 사진 담당자의 작업은 끝입니다.
 
 ## 2. 검수 담당자 — 버튼 박스 확인하고 승인하기
@@ -42,7 +42,7 @@ py -3.12 -m venv .venv
 [자동 학습 기록](https://github.com/YoonBohm/kiosk-field-yolo/actions/workflows/train.yml)에서 이번 실행을 엽니다.
 
 - **모델이 생성된 경우** — 실행 하단 **Artifacts → field-model-candidate**를 내려받습니다. `best.pt`가 새 후보 모델이고, `comparison.json`에서 같은 검증 사진에 대한 기존 모델과 새 모델의 성능을 비교할 수 있습니다. 휴대폰에 넣을 TFLite 변환과 앱 배포는 이후 단계입니다.
-- **실행은 성공했는데 모델이 없는 경우** — 실행의 **train → Run python field.py train** 로그를 확인합니다. `Waiting for reviewed train and independent val sessions`가 보이면 학습용 또는 검증용 승인 자료가 부족한 상태입니다. 부족한 쪽의 사진과 라벨을 승인해 올리면 다시 실행됩니다.
+- **실행은 성공했는데 모델이 없는 경우** — 실행의 **train → Run python field.py train** 로그를 확인합니다. `Waiting for reviewed train and val photos`가 보이면 학습용 또는 검증용 승인 자료가 부족한 상태입니다. 부족한 쪽의 사진과 라벨을 승인해 올리면 다시 실행됩니다.
 
 <details>
 <summary>검수할 때 참고할 8개 클래스</summary>

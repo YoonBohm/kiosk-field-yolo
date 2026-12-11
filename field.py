@@ -17,7 +17,6 @@ os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".settings"))
 
 
 def photo_ids():
-    seen = {}
     keys = set()
     result = []
     for path in sorted(PHOTOS.rglob("*")):
@@ -26,9 +25,6 @@ def photo_ids():
         key = path.relative_to(PHOTOS)
         if len(key.parts) != 3 or key.parts[0] not in {"train", "val"}:
             raise ValueError(f"Use photos/train/SESSION/file or photos/val/SESSION/file: {key}")
-        split, session, _ = key.parts
-        if seen.setdefault(session.casefold(), split) != split:
-            raise ValueError(f"Session appears in both splits: {session}")
         if key.as_posix().casefold() in keys:
             raise ValueError(f"Duplicate photo path: {key}")
         keys.add(key.as_posix().casefold())
@@ -131,7 +127,7 @@ def train(epochs):
     counts = {split: sum(k.parts[0] == split for k, _ in items) for split in ("train", "val")}
     print("Reviewed photos:", counts, flush=True)
     if not all(any(k.parts[0] == split and r["boxes"] for k, r in items) for split in counts):
-        print("Waiting for reviewed train and independent val sessions with labeled objects.")
+        print("Waiting for reviewed train and val photos with labeled objects.")
         return
     if epochs < 1:
         raise ValueError("epochs must be positive")
