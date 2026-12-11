@@ -42,17 +42,17 @@ photos/train의 학습용 사진은 approve/train의 정답 사진을 보고 학
 ## 3. 수동으로 검수
 
 1. (https://github.com/YoonBohm/kiosk-field-yolo/actions/workflows/draft.yml)에서 **Artifacts → label-proposals**를 내려받습니다.
-2. 저장소 폴더에 `drafts` 폴더를 만들고 압축을 풉니다. `drafts/summary.json`이 보이면 올바른 위치입니다.
-3. 저장소의 **`start-review.cmd`**를 실행하여 라벨링을 수동으로 검수합니다.
-4. 각 사진의 검수가 완료되면 **승인 저장**을 누릅니다. 기준이 애매하면 **다음**으로 건너뜁니다. 대상을 모두 확인했고 버튼이 하나도 없는 사진만 빈 박스로 승인합니다.
-5. GitHub Desktop에서 생성된 `approved/` 파일을 확인하고 커밋/푸쉬합니다. 그 순간부터 학습이 시작됩니다.
+2. 저장소 폴더에 drafts 폴더를 만들고 압축을 풉니다. drafts/summary.json이 보이면 올바른 위치입니다.
+3. 저장소의 **start-review.cmd**를 실행하여 라벨링을 수동으로 검수합니다. AI가 자동으로 씌워놓은 라벨 중 잘못된 것은 삭제하고 라벨링이 되어있지 않은 버튼은 클래스에 맞게 라벨링합니다.
+4. 각 사진의 검수가 완료되면 **승인 저장**을 누릅니다. 기준이 애매하면 **다음**으로 건너뜁니다.
+5. GitHub Desktop에서 생성된 approved/ 파일을 확인하고 커밋/푸쉬합니다. 그 순간부터 학습이 시작됩니다.
 
 ## 4. 학습 결과
 
 [자동 학습 기록](https://github.com/YoonBohm/kiosk-field-yolo/actions/workflows/train.yml)에서 이번 실행을 엽니다.
 
-- **모델이 생성된 경우** — 실행 하단 **Artifacts → field-model-candidate**를 내려받습니다. `best.pt`가 새 후보 모델이고, `comparison.json`에서 같은 검증 사진에 대한 기존 모델과 새 모델의 성능을 비교할 수 있습니다. 휴대폰에 넣을 TFLite 변환과 앱 배포는 이후 단계입니다.
-- **실행은 성공했는데 모델이 없는 경우** — 실행의 **train → Run python field.py train** 로그를 확인합니다. `Waiting for reviewed train and independent val sessions`가 보이면 학습용 또는 검증용 승인 자료가 부족한 상태입니다. 부족한 쪽의 사진과 라벨을 승인해 올리면 다시 실행됩니다.
+- **모델이 생성된 경우** >> 실행 하단 **Artifacts → field-model-candidate**를 내려받습니다. best.pt가 새 후보 모델이고, comparison.json에서 기존 모델과 새 모델의 성능을 비교할 수 있습니다.
+- **실행은 성공했는데 모델이 없는 경우** >> 실행의 **train → Run python field.py train** 로그를 확인합니다. `Waiting for reviewed train and independent val sessions`가 보이면 학습용 또는 검증용 승인 자료가 부족한 상태입니다. 부족한 쪽의 사진과 라벨을 승인해 올리면 다시 실행됩니다.
 
 <details>
 <summary>검수할 때 참고할 8개 클래스</summary>
