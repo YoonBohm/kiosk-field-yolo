@@ -178,7 +178,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("draft").add_argument("--threshold", type=float, default=.15)
-    commands.add_parser("train").add_argument("--epochs", type=int, default=30)
+    commands.add_parser("train").add_argument("--epochs", type=int, default=100)
     args = parser.parse_args()
     if args.command == "draft":
         draft(args.threshold)
