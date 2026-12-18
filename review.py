@@ -20,6 +20,8 @@ class Review:
         bar.pack(fill="x")
         ttk.Button(bar, text="이전", command=lambda: self.move(-1)).pack(side="left")
         ttk.Button(bar, text="다음", command=lambda: self.move(1)).pack(side="left")
+        ttk.Button(bar, text="파일명 검색 (Ctrl+F)", command=self.search).pack(side="left", padx=(8, 0))
+        root.bind("<Control-f>", self.search)
         self.cls = tk.StringVar(value=CLASSES[0])
         ttk.Combobox(bar, values=CLASSES, textvariable=self.cls, state="readonly", width=14).pack(side="left", padx=8)
         ttk.Button(bar, text="승인 저장", command=self.save).pack(side="left")
@@ -60,9 +62,70 @@ class Review:
 
     def move(self, delta):
         new_index = min(len(self.keys)-1, max(0, self.index + delta))
-        if new_index != self.index and self.discard():
-            self.index = new_index
-            self.load()
+        self.go_to(new_index)
+
+    def go_to(self, new_index):
+        if new_index == self.index:
+            return True
+        if not self.discard():
+            return False
+        self.index = new_index
+        self.load()
+        return True
+
+    def search(self, event=None):
+        dialog = tk.Toplevel(self.root)
+        dialog.title("사진 찾기")
+        dialog.transient(self.root)
+        dialog.geometry(f"660x410+{self.root.winfo_rootx()+30}+{self.root.winfo_rooty()+50}")
+        dialog.minsize(420, 280)
+        ttk.Label(dialog, text="파일명 또는 경로 일부를 입력하세요.  Enter 또는 더블클릭으로 이동합니다.").pack(anchor="w", padx=12, pady=8)
+        query = tk.StringVar(dialog)
+        entry = ttk.Entry(dialog, textvariable=query)
+        entry.pack(fill="x", padx=12)
+        footer = ttk.Frame(dialog)
+        footer.pack(side="bottom", fill="x", padx=12, pady=10)
+        count = ttk.Label(footer)
+        count.pack(side="left")
+        scroll = ttk.Scrollbar(dialog)
+        scroll.pack(side="right", fill="y", pady=6)
+        results = tk.Listbox(dialog, exportselection=False, activestyle="none", yscrollcommand=scroll.set)
+        results.pack(fill="both", expand=True, padx=(12, 0), pady=6)
+        scroll.config(command=results.yview)
+        paths = [key.as_posix() for key in self.keys]
+        matches = []
+
+        def refresh(*_):
+            term = query.get().strip().replace("\\", "/").casefold()
+            matches[:] = [i for i, path in enumerate(paths) if term in path.casefold()]
+            if term:
+                matches.sort(key=lambda i: self.keys[i].name.casefold() != term)
+            results.delete(0, tk.END)
+            if matches:
+                results.insert(tk.END, *(paths[i] for i in matches))
+                results.selection_set(0)
+                results.activate(0)
+            count.config(text=f"{len(matches)}개 일치" if matches else "일치하는 사진이 없습니다.")
+            jump.config(state="normal" if matches else "disabled")
+
+        def open_selected(event=None):
+            selected = results.curselection()
+            if selected and self.go_to(matches[selected[0]]):
+                dialog.destroy()
+                self.canvas.focus_set()
+            return "break"
+
+        ttk.Button(footer, text="닫기", command=dialog.destroy).pack(side="right")
+        jump = ttk.Button(footer, text="이동", command=open_selected)
+        jump.pack(side="right", padx=6)
+        query.trace_add("write", refresh)
+        entry.bind("<Down>", lambda e: results.focus_set())
+        results.bind("<Double-Button-1>", open_selected)
+        dialog.bind("<Return>", open_selected)
+        dialog.bind("<Escape>", lambda e: dialog.destroy())
+        refresh()
+        dialog.grab_set()
+        entry.focus_set()
 
     def zoom(self, event):
         x = self.canvas.winfo_pointerx() - self.canvas.winfo_rootx()
@@ -91,7 +154,7 @@ class Review:
             text = self.canvas.create_text(x, y, text=label, anchor="sw", fill="white")
             bg = self.canvas.create_rectangle(self.canvas.bbox(text), fill="#17405b", outline="")
             self.canvas.tag_raise(text, bg)
-        self.status.config(text=f"{self.index+1}/{len(self.keys)}  {self.key.name}   {self.state}   박스 {len(self.boxes)}개")
+        self.status.config(text=f"{self.index+1}/{len(self.keys)}  {self.key.as_posix()}   {self.state}   박스 {len(self.boxes)}개")
 
     def point(self, x, y):
         return (min(1, max(0, (x-self.ox)/self.w)), min(1, max(0, (y-self.oy)/self.h)))
