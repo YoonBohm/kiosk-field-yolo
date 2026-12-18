@@ -12,6 +12,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent
 PHOTOS = ROOT / "photos"
 WEIGHTS = ROOT / "baseline/kiosk_v02.pt"
+DRAFT_WEIGHTS = ROOT / "baseline/draft_best.pt"
 CLASSES = (ROOT / "baseline/classes.txt").read_text(encoding="utf-8-sig").splitlines()
 os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".settings"))
 
@@ -71,18 +72,18 @@ def load_record(path, key):
     return record
 
 
-def model():
+def model(weights):
     from ultralytics import YOLO
-    detector = YOLO(str(WEIGHTS))
+    detector = YOLO(str(weights))
     if [detector.names[i] for i in range(len(detector.names))] != CLASSES:
-        raise ValueError("Class order does not match baseline model")
+        raise ValueError("Class order does not match baseline/classes.txt")
     return detector
 
 
 def draft(threshold):
     if not 0 < threshold < 1:
         raise ValueError("Threshold must be between 0 and 1")
-    detector = model()
+    detector = model(DRAFT_WEIGHTS)
     rows = []
     for key in photo_ids():
         if record_path("approved", key).exists():
@@ -102,7 +103,8 @@ def draft(threshold):
     counts = {str(t): {"boxes": sum(b["score"] >= t for boxes in rows for b in boxes),
                        "photos_with_boxes": sum(any(b["score"] >= t for b in boxes) for boxes in rows)}
               for t in sorted({threshold, max(threshold, .7)})}
-    summary = {"photos_proposed": len(rows), "thresholds": counts}
+    summary = {"model": DRAFT_WEIGHTS.name, "model_sha256": digest(DRAFT_WEIGHTS),
+               "photos_proposed": len(rows), "thresholds": counts}
     write_json(ROOT / "drafts/summary.json", summary)
     print(json.dumps(summary))
 
@@ -156,7 +158,7 @@ def train(epochs):
         config.write_text("path: " + json.dumps(dataset.as_posix()) +
                           "\ntrain: images/train\nval: images/val\nnames: " +
                           json.dumps(CLASSES) + "\n", encoding="utf8")
-        detector = model()
+        detector = model(WEIGHTS)
         detector.train(data=str(config), epochs=epochs, imgsz=416, batch=4, workers=0,
                        project=str(ROOT / "runs"), name="field", pretrained=True, device="cpu",
                        fliplr=0, flipud=0, mosaic=0, seed=29, plots=False, amp=False)
